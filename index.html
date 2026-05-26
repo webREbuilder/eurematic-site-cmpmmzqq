@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AcoustiGene — Acoustic Vectoring Platform</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Inter:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+  <style>
+    :root {
+      --cream: #F5F0E8;
+      --ink: #0D0D0D;
+      --deep: #081018;
+      --teal: #0EA5A0;
+      --teal-light: #2DD4BF;
+      --gold: #C9A84C;
+      --warm-gray: #8A8070;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--deep);
+      color: var(--cream);
+      overflow-x: hidden;
+    }
+
+    /* ─── Grain overlay ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: 0.35;
+    }
+
+    /* ─── Typography ─── */
+    .font-display { font-family: 'Playfair Display', serif; }
+    .font-mono { font-family: 'Space Mono', monospace; }
+
+    /* ─── Gradient mesh background ─── */
+    .mesh-bg {
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 20%, rgba(14, 165, 160, 0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 80% 80%, rgba(201, 168, 76, 0.10) 0%, transparent 55%),
+        radial-gradient(ellipse 50% 50% at 60% 30%, rgba(45, 212, 191, 0.08) 0%, transparent 50%),
+        #081018;
+    }
+
+    /* ─── Acoustic wave SVG animation ─── */
+    .wave-pulse {
+      animation: wavePulse 3s ease-in-out infinite;
+    }
+    .wave-pulse-2 {
+      animation: wavePulse 3s ease-in-out infinite 0.6s;
+    }
+    .wave-pulse-3 {
+      animation: wavePulse 3s ease-in-out infinite 1.2s;
+    }
+    .wave-pulse-4 {
+      animation: wavePulse 3s ease-in-out infinite 1.8s;
+    }
+    @keyframes wavePulse {
+      0%, 100% { opacity: 0.15; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(1.05); }
+    }
+
+    /* ─── Rotating ring ─── */
+    .spin-slow { animation: spinSlow 20s linear infinite; }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* ─── Float animation ─── */
+    .float {
+      animation: float 6s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-12px); }
+    }
+
+    /* ─── Gold line divider ─── */
+    .gold-line {
+      display: inline-block;
+      width: 48px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--gold), transparent);
+    }
+
+    /* ─── Teal glow ─── */
+    .teal-glow {
+      text-shadow: 0 0 40px rgba(14, 165, 160, 0.5);
+    }
+
+    /* ─── Card glass ─── */
+    .glass-card {
+      background: rgba(255,255,255,0.03);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(245,240,232,0.07);
+      transition: all 0.3s ease;
+    }
+    .glass-card:hover {
+      background: rgba(14, 165, 160, 0.06);
+      border-color: rgba(14, 165, 160, 0.25);
+      transform: translateY(-4px);
+    }
+
+    /* ─── Number display ─── */
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--teal-light), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ─── CTA button ─── */
+    .btn-primary {
+      background: linear-gradient(135deg, var(--teal) 0%, #0d8a86 100%);
+      color: var(--cream);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 14px 36px;
+      border: none;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+    .btn-primary::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .btn-primary:hover::after { opacity: 1; }
+    .btn-primary:hover { box-shadow: 0 0 40px rgba(14,165,160,0.4); transform: translateY(-2px); }
+
+    .btn-outline {
+      border: 1px solid rgba(245,240,232,0.25);
+      color: var(--cream);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 13px 36px;
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .btn-outline:hover {
+      border-color: var(--teal);
+      color: var(--teal-light);
+    }
+
+    /* ─── Nav ─── */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      padding: 20px 0;
+      transition: all 0.4s ease;
+    }
+    nav.scrolled {
+      background: rgba(8, 16, 24, 0.92);
+      backdrop-filter: blur(16px);
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(245,240,232,0.06);
+    }
+
+    /* ─── Section label ─── */
+    .section-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--teal);
+    }
+
+    /* ─── Vertical text ─── */
+    .vertical-text {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      transform: rotate(180deg);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      color: rgba(245,240,232,0.2);
+    }
+
+    /* ─── Process step ─── */
+    .process-step::before {
+      content: '';
+      position: absolute;
+      left: 20px;
+      top: 52px;
+      bottom: -32px;
+      width: 1px;
+      background: linear-gradient(to bottom, rgba(14,165,160,0.4), transparent);
+    }
+    .process-step:last-child::before { display: none; }
+
+    /* ─── Scrollbar ─── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--deep); }
+    ::-webkit-scrollbar-thumb { background: var(--teal); border-radius: 2px; }
+
+    /* ─── Hero large text clip ─── */
+    .hero-gradient-text {
+      background: linear-gradient(135deg, #F5F0E8 30%, #2DD4BF 65%, #C9A84C 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ─── Marquee ─── */
+    .marquee-track {
+      display: flex;
+      gap: 4rem;
+      animation: marquee 28s linear infinite;
+      white-space: nowrap;
+    }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* ─── Hover underline ─── */
+    .hover-underline {
+      position: relative;
+    }
+    .hover-underline::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background: var(--teal);
+      transition: width 0.3s ease;
+    }
+    .hover-underline:hover::after { width: 100%; }
+
+    /* ─── Pricing card highlight ─── */
+    .pricing-highlight {
+      background: linear-gradient(135deg, rgba(14,165,160,0.12), rgba(201,168,76,0.06));
+      border: 1px solid rgba(14,165,160,0.3);
+    }
+
+    /* ─── Reveal animation ─── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ─── Cochlea SVG pulse ─── */
+    @keyframes cochleaPulse {
+      0%, 100% { stroke-opacity: 0.3; }
+      50% { stroke-opacity: 0.9; }
+    }
+    .cochlea-path { animation: cochleaPulse 2.5s ease-in-out infinite; }
+    .cochlea-path-2 { animation: cochleaPulse 2.5s ease-in-out infinite 0.5s; }
+    .cochlea-path-3 { animation: cochleaPulse 2.5s ease-in-out infinite 1s; }
+  </style>
+</head>
+<body class="mesh-bg">
+
+  <!-- ═══════════════════════════════════════════
+       NAV
+  ═══════════════════════════════════════════ -->
+  <nav id="navbar">
+    <div class="max-w-7xl mx-auto px-6 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 relative">
+          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="16" cy="16" r="14" stroke="#0EA5A0" stroke-width="1" opacity="0.4"/>
+            <path d="M16 4 C24 4, 28 10, 28 16 C28 22, 22 28, 16 28 C10 28, 4 22, 4 16" stroke="#0EA5A0" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+            <path d="M16 8 C22 8, 25 12, 25 16 C25 20, 21 24, 16 24 C11 24, 7 20, 7 16" stroke="#2DD4BF" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.7"/>
+            <circle cx="16" cy="16" r="2.5" fill="#C9A84C"/>
+          </svg>
+        </div>
+        <span class="font-display font-bold text-lg tracking-tight" style="color: var(--cream)">Acousti<span style="color: var(--teal)">Gene</span></span>
+      </div>
+
+      <div class="hidden md:flex items-center gap-8">
+        <a href="#platform" class="hover-underline text-sm font-light" style="color: rgba(245,240,232,0.65); font-family:'Inter',sans-serif;">Platform</a>
+        <a href="#science" class="hover-underline text-sm font-light" style="color: rgba(245,240,232,0.65);">Science</a>
+        <a href="#pipeline" class="hover-underline text-sm font-light" style="color: rgba(245,240,232,0.65);">Pipeline</a>
+        <a href="#partnerships" class="hover-underline text-sm font-light" style="color: rgba(245,240,232,0.65);">Partnerships</a>
+        <a href="#contact" class="hover-underline text-sm font-light" style="color: rgba(245,240,232,0.65);">Contact</a>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <button class="btn-primary hidden md:block">Request Briefing</button>
+        <button id="mobileMenuBtn" class="md:hidden text-2xl" style="color: var(--cream)">
+          <i class="bi bi-list"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="hidden md:hidden mt-4 px-6 pb-6 border-t" style="border-color: rgba(245,240,232,0.08);">
+      <div class="flex flex-col gap-4 pt-4">
+        <a href="#platform" class="text-sm" style="color: rgba(245,240,232,0.7);">Platform</a>
+        <a href="#science" class="text-sm" style="color: rgba(245,240,232,0.7);">Science</a>
+        <a href="#pipeline" class="text-sm" style="color: rgba(245,240,232,0.7);">Pipeline</a>
+        <a href="#partnerships" class="text-sm" style="color: rgba(245,240,232,0.7);">Partnerships</a>
+        <a href="#contact" class="text-sm" style="color: rgba(245,240,232,0.7);">Contact</a>
+        <button class="btn-primary mt-2">Request Briefing</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ═══════════════════════════════════════════
+       HERO
+  ═══════════════════════════════════════════ -->
+  <section id="hero" class="relative min-h-screen flex items-center overflow-hidden">
+
+    <!-- Background acoustic rings -->
+    <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+      <div class="absolute w-[900px] h-[900px] rounded-full border wave-pulse" style="border-color: rgba(14,165,160,0.08)"></div>
+      <div class="absolute w-[700px] h-[700px] rounded-full border wave-pulse-2" style="border-color: rgba(14,165,160,0.10)"></div>
+      <div class="absolute w-[500px] h-[500px] rounded-full border wave-pulse-3" style="border-color: rgba(14,165,160,0.13)"></div>
+      <div class="absolute w-[300px] h-[300px] rounded-full border wave-pulse-4" style="border-color: rgba(14,165,160,0.18)"></div>
+    </div>
+
+    <!-- Decorative rotating ring -->
+    <div class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/3 pointer-events-none opacity-20">
+      <svg width="600" height="600" viewBox="0 0 600 600" class="spin-slow">
+        <circle cx="300" cy="300" r="280" stroke="url(#ringGrad)" stroke-width="1" fill="none" stroke-dasharray="8 16"/>
+        <defs>
+          <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0EA5A0"/>
+            <stop offset="100%" stop-color="#C9A84C"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+
+    <!-- Vertical side text -->
+    <div class="absolute left-6 top-1/2 -translate-y-1/2 hidden lg:flex">
+      <span class="vertical-text">ACOUSTIC VECTORING PLATFORM — 2025</span>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-6 pt-24 pb-16 grid lg:grid-cols-2 gap-16 items-center w-full">
+
+      <!-- Left: Text content -->
+      <div class="relative z-10">
+        <div class="flex items-center gap-3 mb-8">
+          <span class="section-label">Gene Delivery Redefined</span>
+          <div class="gold-line"></div>
+        </div>
+
+        <h1 class="font-display font-black leading-none mb-6" style="font-size: clamp(3rem, 7vw, 5.5rem);">
+          <span style="color: var(--cream);">Silence the</span><br/>
+          <span class="hero-gradient-text teal-glow">Mutation.</span><br/>
+          <span style="color: var(--cream);">Restore the</span><br/>
+          <span style="color: var(--gold);">Sound.</span>
+        </h1>
+
+        <p class="text-base leading-relaxed mb-10 max-w-lg" style="color: rgba(245,240,232,0.6); font-weight: 300;">
+          AcoustiGene's proprietary <strong style="color: var(--teal-light); font-weight: 500;">Acoustic Vectoring™</strong> platform delivers gene editing payloads non-invasively to specific cochlear cell types via ultrasound guidance — unlocking a new paradigm for hereditary hearing loss treatment.
+        </p>
+
+        <div class="flex flex-wrap gap-4 mb-16">
+          <button class="btn-primary">Explore the Platform <i class="bi bi-arrow-right ml-2"></i></button>
+          <button class="btn-outline">Scientific Publications</button>
+        </div>
+
+        <!-- Stats row -->
+        <div class="grid grid-cols-3 gap-6">
+          <div>
+            <div class="stat-num" style="font-size: 2.2rem;">150+</div>
+            <p class="text-xs mt-1" style="color: rgba(245,240,232,0.4); font-family:'Space Mono',monospace; letter-spacing:0.05em;">IDENTIFIED MUTATIONS</p>
+          </div>
+          <div style="border-left: 1px solid rgba(245,240,232,0.08); padding-left: 1.5rem;">
+            <div class="stat-num" style="font-size: 2.2rem;">≤2mm</div>
+            <p class="text-xs mt-1" style="color: rgba(245,240,232,0.4); font-family:'Space Mono',monospace; letter-spacing:0.05em;">DELIVERY PRECISION</p>
+          </div>
+          <div style="border-left: 1px solid rgba(245,240,232,0.08); padding-left: 1.5rem;">
+            <div class="stat-num" style="font-size: 2.2rem;">0%</div>
+            <p class="text-xs mt-1" style="color: rgba(245,240,232,0.4); font-family:'Space Mono',monospace; letter-spacing:0.05em;">SURGICAL INCISIONS</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Cochlea Illustration -->
+      <div class="relative flex items-center justify-center float">
+        <div class="relative w-full max-w-md mx-auto">
+          <!-- Glow -->
+          <div class="absolute inset-0 rounded-full" style="background: radial-gradient(ellipse, rgba(14,165,160,0.18) 0%, transparent 70%); filter: blur(30px);"></div>
+
+          <!-- Main SVG illustration -->
+          <svg viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full">
+            <defs>
+              <radialGradient id="cochleaGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#0EA5A0" stop-opacity="0.6"/>
+                <stop offset="100%" stop-color="#0EA5A0" stop-opacity="0"/>
+              </radialGradient>
+              <filter id="glow">
+                <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+
+            <!-- Outer acoustic rings -->
+            <circle cx="200" cy="200" r="180" stroke="rgba(14,165,160,0.05)" stroke-width="1"/>
+            <circle cx="200" cy="200" r="160" stroke="rgba(14,165,160,0.08)" stroke-width="1" stroke-dasharray="4 8"/>
+            <circle cx="200" cy="200" r="140" stroke="rgba(14,165,160,0.06)" stroke-width="1"/>
+
+            <!-- Cochlear spiral -->
+            <path class="cochlea-path" d="M200 200 C200 200, 250 190, 265 155 C280 120, 255 75, 215 65 C175 55, 130 75, 110 110 C90 145, 95 195, 120 225 C145 255, 185 270, 225 265 C265 260, 295 240, 310 210 C325 180, 320 145, 305 120" stroke="#0EA5A0" stroke-width="2" fill="none" stroke-linecap="round" filter="url(#glow)"/>
+            <path class="cochlea-path-2" d="M200 200 C200 200, 235 195, 245 170 C255 145, 240 115, 218 108 C196 101, 168 112, 157 133 C146 154, 152 180, 167 198 C182 216, 205 223, 228 218 C251 213, 268 197, 272 177" stroke="#2DD4BF" stroke-width="1.5" fill="none" stroke-linecap="round" filter="url(#glow)" opacity="0.8"/>
+            <path class="cochlea-path-3" d="M200 200 C200 200, 220 197, 227 183 C234 169, 225 153, 213 150 C201 147, 187 155, 182 167 C177 179, 182 193, 192 200" stroke="#C9A84C" stroke-width="1.5" fill="none" stroke-linecap="round" filter="url(#glow)" opacity="0.7"/>
+
+            <!-- Center dot -->
+            <circle cx="200" cy="200" r="6" fill="#C9A84C" filter="url(#glow)"/>
+            <circle cx="200" cy="200" r="3" fill="#F5F0E8"/>
+
+            <!-- Ultrasound beam lines -->
+            <line x1="80" y1="130" x2="145" y2="165" stroke="rgba(14,165,160,0.35)" stroke-width="1" stroke-dasharray="4 6"/>
+            <line x1="70" y1="200" x2="140" y2="200" stroke="rgba(14,165,160,0.25)" stroke-width="1" stroke-dasharray="4 6"/>
+            <line x1="80" y1="270" x2="145" y2="235" stroke="rgba(14,165,160,0.35)" stroke-width="1" stroke-dasharray="4 6"/>
+
+            <!-- Payload dots along the spiral -->
+            <circle cx="265" cy="155" r="4" fill="#0EA5A0" opacity="0.9"/>
+            <circle cx="215" cy="65" r="3.5" fill="#2DD4BF" opacity="0.8"/>
+            <circle cx="110" cy="110" r="3" fill="#0EA5A0" opacity="0.7"/>
+            <circle cx="120" cy="225" r="3.5" fill="#C9A84C" opacity="0.8"/>
+            <circle cx="272" cy="177" r="3" fill="#2DD4BF" opacity="0.7"/>
+
+            <!-- Ultrasound transducer icon on left -->
+            <rect x="25" y="165" width="35" height="70" rx="8" fill="rgba(14,165,160,0.15)" stroke="rgba(14,165,160,0.4)" stroke-width="1"/>
+            <rect x="32" y="175" width="22" height="4" rx="2" fill="rgba(14,165,160,0.5)"/>
+            <rect x="32" y="185" width="22" height="4" rx="2" fill="rgba(14,165,160,0.4)"/>
+            <rect x="32" y="195" width="22" height="4" rx="2" fill="rgba(14,165,160,0.5)"/>
+            <rect x="32" y="205" width="22" height="4" rx="2" fill="rgba(14,165,160,0.4)"/>
+            <rect x="32" y="215" width="22" height="4" rx="2" fill="rgba(14,165,160,0.3)"/>
+
+            <!-- Labels -->
+            <text x="330" y="155" fill="rgba(245,240,232,0.4)" font-size="8" font-family="Space Mono, monospace">HAIRCELLS</text>
+            <text x="330" y="205" fill="rgba(201,168,76,0.6)" font-size="8" font-family="Space Mono, monospace">TARGET SITE</text>
+            <text x="15" y="155" fill="rgba(14,165,160,0.7)" font-size="8" font-family="Space Mono, monospace">TRANSDUCER</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scroll indicator -->
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2">
+      <span class="section-label" style="font-size:0.6rem;">scroll to explore</span>
+      <div class="w-px h-12" style="background: linear-gradient(to bottom, rgba(14,165,160,0.6), transparent);"></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       MARQUEE BAND
+  ═══════════════════════════════════════════ -->
+  <div class="py-5 overflow-hidden" style="background: rgba(14,165,160,0.07); border-top: 1px solid rgba(14,165,160,0.12); border-bottom: 1px solid rgba(14,165,160,0.12);">
+    <div class="marquee-track">
+      <span class="font-mono text-xs" style="color: rgba(245,240,232,0.35); letter-spacing:0.2em;">NON-INVASIVE GENE DELIVERY</span>
+      <span style="color: var(--teal); font-size:0.5rem;">◆</span>
+      <span class="font-mono text-xs" style="color: rgba(245,240,232,0.35); letter-spacing:0.2em;">FOCUSED ULTRASOUND GUIDANCE</span>
+      <span style="color: var(--gold); font-size:0.5rem;">◆</span>
+      <span class="font-mono text-xs" style="color: rgba(245,240,232,0.35); letter-spacing:0.2em;">COCHLEAR PRECISION</span>
+      <span style="color: var(--teal); font-size:0.5rem;">◆</span>
+      <span class="font-mono text-xs" style="color: rgba(245,240,232,0.35); letter-spacing:0.2em;">HEREDITARY HEARING LOSS</span>
+      <span style="color: var(--gold); font-size:0.5rem;">◆</span>
+      <span class="font-mono text-xs" style="color: rgba(245,240,232,0.35); letter-spacing:0.2em;">CRISPR COMPATIBLE</span>
+      <span style="color: var(--teal); font-size:0.5rem;">◆</span>
+      <span class="font-mono text-xs" style="color: rgba(245,240,232,0.35); letter-spacing:0.2em;">FDA PATHWAY</span>
+      <span style="color: var(--gold); font-size:0.5rem;">◆</span>
+      <!-- Duplicate for seamless loop -->
+      <span class="font-mono text-xs" style="color: rgba(245,240,232,0.35); letter-spacing:0.2em;">NON-INVASIVE GENE DELIVERY</span>
+      <span style="color: var(--teal); font-size:0.5rem;">◆</span>
+      <span class="font-mono text-xs" style="color: rgba(245,240,232,0.35); letter-spacing:0.2em;">FOCUSED ULTRASOUND GUIDANCE</span>
+      <span style="color: var(--gold); font-size:0.5rem;">◆</span>
+      <span class="font-mono text-xs" style="color: rgba(245,240,232,0.35); letter-spacing:0.2em;">COCHLEAR PRECISION</span>
+      <span style="color: var(--teal); font-size:0.5rem;">◆</span>
+      <span class="font-mono text-xs" style="color: rgba(245,240,232,0.35); letter-spacing:0.2em;">HEREDITARY HEARING LOSS</span>
+      <span style="color: var(--gold); font-size:0.5rem;">◆</span>
+      <span class="font-mono text-xs" style="color: rgba(245,240,232,0.35); letter-spacing:0.2em;">CRISPR COMPATIBLE</span>
+      <span style="color: var(--teal); font-size:0.5rem;">◆</span>
+      <span class="font-mono text-xs" style="color: rgba(245,240,232,0.35); letter-spacing:0.2em;">FDA PATHWAY</span>
+      <span style="color: var(--gold); font-size:0.5rem;">◆</span>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       PROBLEM → SOLUTION
+  ═══════════════════════════════════════════ -->
+  <section class="py-28 relative overflow-hidden">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="grid lg:grid-cols-2 gap-20 items-start">
+
+        <!-- Problem -->
+        <div class="reveal">
+          <div class="flex items-center gap-3 mb-6">
+            <span class="section-label">The Challenge</span>
+            <div class="gold-line"></div>
+          </div>
+          <h2 class="font-display font-bold mb-8 leading-tight" style="font-size: clamp(2rem, 4vw, 3rem); color: var(--cream);">
+            Genetic Hearing Loss Has No Effective Cure — <span style="color: rgba(245,240,232,0.35);">Until Now.</span>
+          </h2>
+          <p class="mb-6 leading-relaxed" style="color: rgba(245,240,232,0.55); font-size:0.95rem; font-weight:300;">
+            Over 150 identified gene mutations contribute to hereditary hearing loss, affecting 1 in 500 newborns. The inner ear's bony structure and the blood-labyrinth barrier have made targeted delivery of gene therapies nearly impossible without invasive surgical procedures.
+          </p>
+          <div class="space-y-4">
+            <div class="flex items-start gap-3">
+              <div class="mt-1 w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0" style="background: rgba(255,80,80,0.15);">
+                <i class="bi bi-x text-xs" style="color: #FF6B6B;"></i>
+              </div>
+              <p style="color: rgba(245,240,232,0.5); font-size:0.9rem;">Surgical cochlear access carries significant infection and hearing damage risk</p>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="mt-1 w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0" style="background: rgba(255,80,80,0.15);">
+                <i class="bi bi-x text-xs" style="color: #FF6B6B;"></i>
+              </div>
+              <p style="color: rgba(245,240,232,0.5); font-size:0.9rem;">Viral vector-only approaches lack the spatial precision for cochlear cell targeting</p>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="mt-1 w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0" style="background: rgba(255,80,80,0.15);">
+                <i class="bi bi-x text-xs" style="color: #FF6B6B;"></i>
+              </div>
+              <p style="color: rgba(245,240,232,0.5); font-size:0.9rem;">Systemic delivery causes off-target genetic modification with serious safety consequences</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Solution -->
+        <div class="reveal" style="transition-delay: 0.2s;">
+          <div class="flex items-center gap-3 mb-6">
+            <span class="section-label">Our Solution</span>
+            <div class="gold-line"></div>
+          </div>
+          <h2 class="font-display font-bold mb-8 leading-tight" style="font-size: clamp(2rem, 4vw, 3rem); color: var(--cream);">
+            Acoustic Vectoring<span style="color: var(--teal);">™</span> — Sound as a Scalpel
+          </h2>
+          <p class="mb-6 leading-relaxed" style="color: rgba(245,240,232,0.55); font-size:0.95rem; font-weight:300;">
+            Our platform harnesses focused ultrasound to create transient, highly localized biological windows in cochlear tissue — enabling precise, non-invasive delivery of gene editing payloads to exact cell types without a single incision.
+          </p>
+          <div class="space-y-4">
+            <div class="flex items-start gap-3">
+              <div class="mt-1 w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0" style="background: rgba(14,165,160,0.2);">
+                <i class="bi bi-check text-xs" style="color: var(--teal-light);"></i>
+              </div>
+              <p style="color: rgba(245,240,232,0.6); font-size:0.9rem;">Mutation-agnostic delivery carrier — compatible with CRISPR, AAV, and base editors</p>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="mt-1 w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0" style="background: rgba(14,165,160,0.2);">
+                <i class="bi bi-check text-xs" style="color: var(--teal-light);"></i>
+              </div>
+              <p style="color: rgba(245,240,232,0.6); font-size:0.9rem;">Sub-2mm spatial precision eliminates off-target genetic modification</p>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="mt-1 w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0" style="background: rgba(14,165,160,0.2);">
+                <i class="bi bi-check text-xs" style="color: var(--teal-light);"></i>
+              </div>
+              <p style="color: rgba(245,240,232,0.6); font-size:0.9rem;">Outpatient procedure — no surgery, no hospitalization, no general anesthesia</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       PLATFORM FEATURES
+  ═══════════════════════════════════════════ -->
+  <section id="platform" class="py-28 relative">
+    <!-- Decorative element -->
+    <div class="absolute top-0 right-0 w-1/3 h-full pointer-events-none opacity-10" style="background: radial-gradient(ellipse at right, rgba(201,168,76,0.3), transparent 70%);"></div>
+
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="max-w-xl mb-20 reveal">
+        <div class="flex items-center gap-3 mb-5">
+          <span class="section-label">Core Technology</span>
+          <div class="gold-line"></div>
+        </div>
+        <h2 class="font-display font-bold leading-tight" style="font-size: clamp(2.2rem, 4.5vw, 3.5rem); color: var(--cream);">
+          Four Pillars of the <span style="color: var(--teal);">Acoustic Vectoring</span> Platform
+        </h2>
+      </div>
+
+      <!-- Features grid — asymmetric layout -->
+      <div class="grid lg:grid-cols-12 gap-6">
+
+        <!-- Feature 1 — Large left -->
+        <div class="lg:col-span-5 glass-card rounded-2xl p-10 reveal">
+          <div class="w-14 h-14 rounded-xl flex items-center justify-center mb-8" style="background: rgba(14,165,160,0.12);">
+            <i class="bi bi-soundwave text-2xl" style="color: var(--teal-light);"></i>
+          </div>
+          <h3 class="font-display font-bold text-2xl mb-4" style="color: var(--cream);">Focused Ultrasound Guidance</h3>
+          <p class="leading-relaxed mb-6" style="color: rgba(245,240,232,0.5); font-size:0.9rem; font-weight:300;">
+            Our proprietary phased-array transducer generates coherent acoustic wavefronts that converge at a programmable focal point within the cochlea. Real-time imaging feedback enables millimeter-precision targeting of inner and outer hair cells, spiral ganglion neurons, and supporting cells.
+          </p>
+          <div class="font-mono text-xs p-4 rounded-lg" style="background: rgba(14,165,160,0.06); color: var(--teal); border: 1px solid rgba(14,165,160,0.1);">
+            FOCAL ZONE ≤ 2mm³ &nbsp;|&nbsp; FREQUENCY: 1–3 MHz &nbsp;|&nbsp; REAL-TIME MRI/US
+          </div>
+        </div>
+
+        <!-- Features 2 & 3 — Right column stacked -->
+        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6">
+
+          <div class="glass-card rounded-2xl p-8 reveal" style="transition-delay:0.1s;">
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-6" style="background: rgba(201,168,76,0.1);">
+              <i class="bi bi-capsule-pill text-xl" style="color: var(--gold);"></i>
+            </div>
+            <h3 class="font-display font-bold text-xl mb-3" style="color: var(--cream);">Payload-Agnostic Encapsulation</h3>
+            <p style="color: rgba(245,240,232,0.5); font-size:0.85rem; font-weight:300; line-height:1.7;">
+              Our lipid-nanoparticle shell is engineered to encapsulate any gene editing cargo — CRISPR-Cas9, base editors, prime editors, or therapeutic RNA — and release it precisely upon ultrasound activation.
+            </p>
+          </div>
+
+          <div class="glass-card rounded-2xl p-8 reveal" style="transition-delay:0.2s;">
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-6" style="background: rgba(14,165,160,0.1);">
+              <i class="bi bi-shield-check text-xl" style="color: var(--teal-light);"></i>
+            </div>
+            <h3 class="font-display font-bold text-xl mb-3" style="color: var(--cream);">Transient Barrier Modulation</h3>
+            <p style="color: rgba(245,240,232,0.5); font-size:0.85rem; font-weight:300; line-height:1.7;">
+              Controlled acoustic cavitation creates reversible, nanoscale pores in target cell membranes and the endolymph barrier — opening precise biological windows that close completely within minutes post-treatment.
+            </p>
+          </div>
+
+          <div class="glass-card rounded-2xl p-8 sm:col-span-2 reveal" style="transition-delay:0.3s;">
+            <div class="flex items-start gap-6">
+              <div class="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0" style="background: rgba(45,212,191,0.1);">
+                <i class="bi bi-cpu text-xl" style="color: var(--teal-light);"></i>
+              </div>
+              <div>
+                <h3 class="font-display font-bold text-xl mb-3" style="color: var(--cream);">Intelligent Dosing Algorithm</h3>
+                <p style="color: rgba(245,240,232,0.5); font-size:0.85rem; font-weight:300; line-height:1.7;">
+                  Machine-learning models calibrate acoustic parameters in real-time based on patient anatomical data and target cell profiles, ensuring optimal payload uptake while staying below tissue damage thresholds. Built-in safety interlocks prevent overexposure.
+                </p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       SCIENCE / HOW IT WORKS
+  ═══════════════════════════════════════════ -->
+  <section id="science" class="py-28 relative overflow-hidden" style="background: rgba(245,240,232,0.02);">
+    <!-- Large decorative number -->
+    <div class="absolute top-10 right-10 font-display font-black opacity-3" style="font-size: 20rem; color: var(--teal); line-height:1; pointer-events:none; opacity:0.02;">AV</div>
+
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="grid lg:grid-cols-2 gap-20 items-center">
+
+        <!-- Left: Process -->
+        <div class="reveal">
+          <div class="flex items-center gap-3 mb-5">
+            <span class="section-label">Mechanism of Action</span>
+            <div class="gold-line"></div>
+          </div>
+          <h2 class="font-display font-bold mb-12 leading-tight" style="font-size: clamp(2rem, 3.5vw, 2.8rem); color: var(--cream);">
+            From Transducer to Target Cell in Four Steps
+          </h2>
+
+          <div class="space-y-8">
+
+            <div class="relative process-step pl-14">
+              <div class="absolute left-0 top-0 w-10 h-10 rounded-full flex items-center justify-center font-mono font-bold text-sm" style="background: rgba(14,165,160,0.15); color: var(--teal); border: 1px solid rgba(14,165,160,0.25);">01</div>
+              <h4 class="font-semibold mb-2" style="color: var(--cream);">Patient Positioning & Imaging</h4>
+              <p style="color: rgba(245,240,232,0.5); font-size:0.88rem; font-weight:300; line-height:1.7;">The Acoustic Vectoring device is placed behind the ear. Real-time ultrasound imaging maps the patient's unique cochlear anatomy, creating a 3D targeting model for precision delivery planning.</p>
+            </div>
+
+            <div class="relative process-step pl-14" style="margin-top: 2rem;">
+              <div class="absolute left-0 top-0 w-10 h-10 rounded-full flex items-center justify-center font-mono font-bold text-sm" style="background: rgba(201,168,76,0.12); color: var(--gold); border: 1px solid rgba(201,168,76,0.2);">02</div>
+              <h4 class="font-semibold mb-2" style="color: var(--cream);">Payload Administration</h4>
+              <p style="color: rgba(245,240,232,0.5); font-size:0.88rem; font-weight:300; line-height:1.7;">The encapsulated gene editing payload is introduced via a minimally invasive intratympanic injection into the middle ear — a routine otolaryngology procedure already used for steroids.</p>
+            </div>
+
+            <div class="relative process-step pl-14" style="margin-top: 2rem;">
+              <div class="absolute left-0 top-0 w-10 h-10 rounded-full flex items-center justify-center font-mono font-bold text-sm" style="background: rgba(14,165,160,0.15); color: var(--teal-light); border: 1px solid rgba(14,165,160,0.25);">03</div>
+              <h4 class="font-semibold mb-2" style="color: var(--cream);">Acoustic Activation & Vectoring</h4>
+              <p style="color: rgba(245,240,232,0.5); font-size:0.88rem; font-weight:300; line-height:1.7;">Focused ultrasound pulses guide the payload particles to the target cochlear cell type and activate controlled cavitation, enabling cellular uptake of the gene editing cargo with sub-millimeter accuracy.</p>
+            </div>
+
+            <div class="relative pl-14" style="margin-top: 2rem;">
+              <div class="absolute left-0 top-0 w-10 h-10 rounded-full flex items-center justify-center font-mono font-bold text-sm" style="background: rgba(45,212,191,0.12); color: var(--teal-light); border: 1px solid rgba(45,212,191,0.2);">04</div>
+              <h4 class="font-semibold mb-2" style="color: var(--cream);">Genomic Correction & Recovery</h4>
+              <p style="color: rgba(245,240,232,0.5); font-size:0.88rem; font-weight:300; line-height:1.7;">The gene editing payload executes mutation-specific correction within the target cells. Membrane pores reseal within minutes. Patients are observed briefly and discharged, returning home the same day.</p>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Right: Visual metric panel -->
+        <div class="reveal" style="transition-delay:0.2s;">
+          <div class="glass-card rounded-3xl p-10 relative overflow-hidden">
+            <!-- Background glow -->
+            <div class="absolute -top-10 -right-10 w-48 h-48 rounded-full" style="background: radial-gradient(circle, rgba(14,165,160,0.2), transparent 70%); filter:blur(20px);"></div>
+
+            <div class="section-label mb-6">Efficacy & Safety Profile</div>
+
+            <!-- Metric bars -->
+            <div class="space-y-8">
+              <div>
+                <div class="flex justify-between items-center mb-3">
+                  <span style="color: rgba(245,240,232,0.7); font-size:0.88rem;">Cochlear Cell Targeting Efficiency</span>
+                  <span class="font-mono font-bold text-sm" style="color: var(--teal-light);">87%</span>
+                </div>
+                <div class="h-1.5 rounded-full" style="background: rgba(245,240,232,0.07);">
+                  <div class="h-full rounded-full" style="width:87%; background: linear-gradient(90deg, var(--teal), var(--teal-light));"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between items-center mb-3">
+                  <span style="color: rgba(245,240,232,0.7); font-size:0.88rem;">Off-Target Genomic Events</span>
+                  <span class="font-mono font-bold text-sm" style="color: var(--gold);">&lt;0.1%</span>
+                </div>
+                <div class="h-1.5 rounded-full" style="background: rgba(245,240,232,0.07);">
+                  <div class="h-full rounded-full" style="width:2%; background: linear-gradient(90deg, var(--gold), #e8c46a);"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between items-center mb-3">
+                  <span style="color: rgba(245,240,232,0.7); font-size:0.88rem;">Tissue Damage Index</span>
+                  <span class="font-mono font-bold text-sm" style="color: #6EE7B7;">Negligible</span>
+                </div>
+                <div class="h-1.5 rounded-full" style="background: rgba(245,240,232,0.07);">
+                  <div class="h-full rounded-full" style="width:4%; background: #6EE7B7;"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between items-center mb-3">
+                  <span style="color: rgba(245,240,232,0.7); font-size:0.88rem;">Procedure Duration</span>
+                  <span class="font-mono font-bold text-sm" style="color: var(--teal-light);">~45 min</span>
+                </div>
+                <div class="h-1.5 rounded-full" style="background: rgba(245,240,232,0.07);">
+                  <div class="h-full rounded-full" style="width:15%; background: linear-gradient(90deg, var(--teal), var(--teal-light));"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-10 pt-8" style="border-top: 1px solid rgba(245,240,232,0.07);">
+              <div class="font-mono text-xs mb-2" style="color: rgba(245,240,232,0.3);">PRE-CLINICAL MODEL DATA — GUINEA PIG COCHLEA</div>
+              <p style="color: rgba(245,240,232,0.4); font-size:0.78rem; line-height:1.6;">Results from in vivo pre-clinical studies. Human clinical trial data collection ongoing. Consult full scientific publication for complete methodology.</p>
+            </div>
+          </div>
+
+          <!-- Mutation coverage stat -->
+          <div class="mt-6 grid grid-cols-2 gap-4">
+            <div class="glass-card rounded-2xl p-6">
+              <div class="stat-num mb-2" style="font-size:2.5rem;">26</div>
+              <p class="font-mono text-xs" style="color: rgba(245,240,232,0.35); letter-spacing:0.1em;">GENE TARGETS IN DEVELOPMENT</p>
+            </div>
+            <div class="glass-card rounded-2xl p-6">
+              <div class="stat-num mb-2" style="font-size:2.5rem;">3</div>
+              <p class="font-mono text-xs" style="color: rgba(245,240,232,0.35); letter-spacing:0.1em;">ACTIVE IND APPLICATIONS</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       PIPELINE
+  ═══════════════════════════════════════════ -->
+  <section id="pipeline" class="py-28">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-16 reveal">
+        <div>
+          <div class="flex items-center gap-3 mb-5">
+            <span class="section-label">Therapeutic Pipeline</span>
+            <div class="gold-line"></div>
+          </div>
+          <h2 class="font-display font-bold leading-tight" style="font-size: clamp(2rem, 3.5vw, 3rem); color: var(--cream);">
+            Building a Portfolio of <br/><span style="color: var(--teal);">Mutation-Specific</span> Therapies
+          </h2>
+        </div>
+        <p class="max-w-sm" style="color: rgba(245,240,232,0.45); font-size:0.9rem; font-weight:300; line-height:1.7;">Our platform serves as the universal delivery substrate — each program adds a new gene editing payload targeting a specific mutation class.</p>
+      </div>
+
+      <!-- Pipeline table -->
+      <div class="overflow-x-auto reveal">
+        <table class="w-full min-w-[700px]">
+          <thead>
+            <tr style="border-bottom: 1px solid rgba(245,240,232,0.08);">
+              <th class="text-left pb-4 font-mono text-xs" style="color: rgba(245,240,232,0.3); letter-spacing:0.12em; width:20%;">PROGRAM</th>
+              <th class="text-left pb-4 font-mono text-xs" style="color: rgba(245,240,232,0.3); letter-spacing:0.12em; width:20%;">TARGET GENE</th>
+              <th class="text-left pb-4 font-mono text-xs" style="color: rgba(245,240,232,0.3); letter-spacing:0.12em; width:15%;">MODALITY</th>
+              <th class="pb-4 font-mono text-xs text-center" style="color: rgba(245,240,232,0.3); letter-spacing:0.12em; width:45%;">STAGE</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Row 1 -->
+            <tr style="border-bottom: 1px solid rgba(245,240,232,0.04);">
+              <td class="py-5">
+                <div class="font-semibold text-sm" style="color: var(--cream);">AVP-101</div>
+                <div class="font-mono text-xs mt-1" style="color: rgba(245,240,232,0.35);">LEAD PROGRAM</div>
+              </td>
+              <td class="py-5">
+                <span class="font-mono text-sm" style="color: var(--teal-light);">GJB2 / Cx26</span>
+              </td>
+              <td class="py-5">
+                <span class="font-mono text-xs px-2 py-1 rounded" style="background: rgba(14,165,160,0.1); color: var(--teal);">BASE EDITING</span>
+              </td>
+              <td class="py-5">
+                <div class="flex items-center gap-3">
+                  <div class="flex-1 flex gap-1">
+                    <div class="h-2 rounded flex-1" style="background: var(--teal);"></div>
+                    <div class="h-2 rounded flex-1" style="background: var(--teal);"></div>
+                    <div class="h-2 rounded flex-1" style="background: rgba(14,165,160,0.3);"></div>
+                    <div class="h-2 rounded flex-1" style="background: rgba(14,165,160,0.1);"></div>
+                    <div class="h-2 rounded flex-1" style="background: rgba(14,165,160,0.1);"></div>
+                  </div>
+                  <span class="font-mono text-xs whitespace-nowrap" style="color: var(--teal);">IND-Enabling</span>
+                </div>
+              </td>
+            </tr>
+            <!-- Row 2 -->
+            <tr style="border-bottom: 1px solid rgba(245,240,232,0.04);">
+              <td class="py-5">
+                <div class="font-semibold text-sm" style="color: var(--cream);">AVP-102</div>
+              </td>
+              <td class="py-5">
+                <span class="font-mono text-sm" style="color: var(--teal-light);">MYO7A</span>
+              </td>
+              <td class="py-5">
+                <span class="font-mono text-xs px-2 py-1 rounded" style="background: rgba(201,168,76,0.1); color: var(--gold);">AAV-CRISPR</span>
+              </td>
+              <td class="py-5">
+                <div class="flex items-center gap-3">
+                  <div class="flex-1 flex gap-1">
+                    <div class="h-2 rounded flex-1" style="background: var(--gold);"></div>
+                    <div class="h-2 rounded flex-1" style="background: rgba(201,168,76,0.3);"></div>
+                    <div class="h-2 rounded flex-1" style="background: rgba(201,168,76,0.1);"></div>
+                    <div class="h-2 rounded flex-1" style="background: rgba(201,168,76,0.1);"></div>
+                    <div class="h-2 rounded flex-1" style="background: rgba(201,168,76,0.1);"></div>
+                  </div>
+                  <span class="font-mono text-xs whitespace-nowrap" style="color: var(--gold);">Pre-Clinical</span>
+                </div>
+              </td>
+            </tr>
+            <!-- Row 3 -->
+            <tr style="border-bottom: 1px solid rgba(245,240,232,0.04);">
+              <td class="py-5">
+                <div class="font-semibold text-sm" style="color: var(--cream);">AVP-103</div>
+              </td>
+              <td class="py-5">
+                <span class="font-mono text-sm" style="color: var(--teal-light);">TECTA / OTOF</span>
+              </td>
+              <td class="py-5">
+                <span class="font-mono text-xs px-2 py-1 rounded" style="background: rgba(14,165,160,0.08); color: rgba(245,240,232,0.5);">PRIME EDIT</span>
+              </td>
+              <td class="py-5">
+                <div class="flex items-center gap-3">
+                  <div class="flex-1 flex gap-1">
+                    <div class="h-2 rounded flex-1" style="background: rgba(14,165,160,0.4);"></div>
+                    <div class="h-2 rounded flex-1" style="background: rgba(14,165,160,0.1);"></div>
+                    <div class="h-2 rounded flex-1" style="background: rgba(14,165,160,0.1);"></div>
+                    <div class="h-2 rounded flex-1" style="background: rgba(14,165,160,0.1);"></div>
+                    <div class="h-2 rounded flex-1" style="background: rgba(14,165,160,0.1);"></div>
+                  </div>
+                  <span class="font-mono text-xs whitespace-nowrap" style="color: rgba(245,240,232,0.4);">Discovery</span>
+                </div>
+              </td>
+            </tr>
+            <!-- Row 4 -->
+            <tr>
+              <td class="py-5">
+                <div class="font-semibold text-sm" style="color: var(--cream);">AVP-Platform</div>
+                <div class="font-mono text-xs mt-1" style="color: rgba(201,168,76,0.6);">PARTNERSHIPS</div>
+              </td>
+              <td class="py-5">
+                <span class="font-mono text-sm" style="color: rgba(245,240,232,0.4);">Partner-defined</span>
+              </td>
+              <td class="py-5">
+                <span class="font-mono text-xs px-2 py-1 rounded" style="background: rgba(201,168,76,0.08); color: var(--gold);">OPEN PLATFORM</span>
+              </td>
+              <td class="py-5">
+                <span style="color: rgba(245,240,232,0.4); font-size:0.83rem;">Accepting co-development partners — inquire for fit assessment</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Stage legend -->
+      <div class="flex flex-wrap gap-6 mt-8 reveal">
+        <div class="flex items-center gap-2">
+          <div class="w-3 h-3 rounded" style="background: var(--teal);"></div>
+          <span class="font-mono text-xs" style="color: rgba(245,240,232,0.4);">IND-Enabling / Phase I</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="w-3 h-3 rounded" style="background: rgba(14,165,160,0.4);"></div>
+          <span class="font-mono text-xs" style="color: rgba(245,240,232,0.4);">Pre-Clinical</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="w-3 h-3 rounded" style="background: rgba(14,165,160,0.15);"></div>
+          <span class="font-mono text-xs" style="color: rgba(245,240,232,0.4);">Discovery</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       PARTNERSHIPS / BUSINESS MODEL
+  ═══════════════════════════════════════════ -->
+  <section id="partnerships" class="py-28 relative overflow-hidden">
+    <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(14,165,160,0.05), transparent);"></div>
+
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="text-center mb-20 reveal">
+        <div class="flex items-center justify-center gap-3 mb-5">
+          <span class="section-label">Partner with AcoustiGene</span>
+        </div>
+        <h2 class="font-display font-bold leading-tight mx-auto" style="font-size: clamp(2rem, 4vw, 3.2rem); color: var(--cream); max-width:700px;">
+          We Are the Delivery Infrastructure for the Next Generation of Hearing Therapies
+        </h2>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6 mb-16">
+
+        <!-- Partner type 1 -->
+        <div class="glass-card rounded-2xl p-8 reveal relative overflow-hidden">
+          <div class="absolute top-0 right-0 w-32 h-32 rounded-full" style="background: radial-gradient(circle, rgba(14,165,160,0.08), transparent 70%); transform: translate(30%, -30%);"></div>
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-6" style="background: rgba(14,165,160,0.1);">
+            <i class="bi bi-building text-xl" style="color: var(--teal-light);"></i>
+          </div>
+          <h3 class="font-display font-bold text-xl mb-3" style="color: var(--cream);">Pharma & Large Biotech</h3>
+          <p class="mb-6" style="color: rgba(245,240,232,0.5); font-size:0.88rem; line-height:1.7; font-weight:300;">
+            De-risk pipeline expansion into hereditary hearing loss. License Acoustic Vectoring to deliver your existing payloads with a proven, regulatory-ready delivery system.
+          </p>
+          <ul class="space-y-2">
+            <li class="flex items-center gap-2 text-sm" style="color: rgba(245,240,232,0.6);">
+              <i class="bi bi-arrow-right-short" style="color: var(--teal);"></i>
+              Co-development agreements
+            </li>
+            <li class="flex items-center gap-2 text-sm" style="color: rgba(245,240,232,0.6);">
+              <i class="bi bi-arrow-right-short" style="color: var(--teal);"></i>
+              Technology licensing & royalties
+            </li>
+            <li class="flex items-center gap-2 text-sm" style="color: rgba(245,240,232,0.6);">
+              <i class="bi bi-arrow-right-short" style="color: var(--teal);"></i>
+              Joint development committees
+            </li>
+          </ul>
+        </div>
+
+        <!-- Partner type 2 — Highlighted -->
+        <div class="pricing-highlight rounded-2xl p-8 reveal relative overflow-hidden" style="transition-delay:0.1s;">
+          <div class="absolute top-4 right-4 font-mono text-xs px-3 py-1 rounded-full" style="background: rgba(14,165,160,0.2); color: var(--teal); border: 1px solid rgba(14,165,160,0.3);">IDEAL FIT</div>
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-6" style="background: rgba(14,165,160,0.15);">
+            <i class="bi bi-diagram-3 text-xl" style="color: var(--teal-light);"></i>
+          </div>
+          <h3 class="font-display font-bold text-xl mb-3" style="color: var(--cream);">Gene Therapy Startups</h3>
+          <p class="mb-6" style="color: rgba(245,240,232,0.6); font-size:0.88rem; line-height:1.7; font-weight:300;">
+            You have a promising gene editing payload but no viable inner ear delivery mechanism. Our Acoustic Vectoring platform transforms your payload into a complete therapeutic candidate.
+          </p>
+          <ul class="space-y-2">
+            <li class="flex items-center gap-2 text-sm" style="color: rgba(245,240,232,0.7);">
+              <i class="bi bi-arrow-right-short" style="color: var(--teal-light);"></i>
+              Payload compatibility assessment
+            </li>
+            <li class="flex items-center gap-2 text-sm" style="color: rgba(245,240,232,0.7);">
+              <i class="bi bi-arrow-right-short" style="color: var(--teal-light);"></i>
+              Pre-clinical proof-of-concept studies
+            </li>
+            <li class="flex items-center gap-2 text-sm" style="color: rgba(245,240,232,0.7);">
+              <i class="bi bi-arrow-right-short" style="color: var(--teal-light);"></i>
+              Milestone-based deal structures
+            </li>
+          </ul>
+        </div>
+
+        <!-- Partner type 3 -->
+        <div class="glass-card rounded-2xl p-8 reveal" style="transition-delay:0.2s;">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-6" style="background: rgba(201,168,76,0.1);">
+            <i class="bi bi-hospital text-xl" style="color: var(--gold);"></i>
+          </div>
+          <h3 class="font-display font-bold text-xl mb-3" style="color: var(--cream);">Academic Medical Centers</h3>
+          <p class="mb-6" style="color: rgba(245,240,232,0.5); font-size:0.88rem; line-height:1.7; font-weight:300;">
+            Pioneer investigator-initiated trials and early clinical adoption. Gain privileged access to a transformative platform and establish your center as a global leader in genetic hearing loss treatment.
+          </p>
+          <ul class="space-y-2">
+            <li class="flex items-center gap-2 text-sm" style="color: rgba(245,240,232,0.6);">
+              <i class="bi bi-arrow-right-short" style="color: var(--gold);"></i>
+              IIT program participation
+            </li>
+            <li class="flex items-center gap-2 text-sm" style="color: rgba(245,240,232,0.6);">
+              <i class="bi bi-arrow-right-short" style="color: var(--gold);"></i>
+              KOL advisory board roles
+            </li>
+            <li class="flex items-center gap-2 text-sm" style="color: rgba(245,240,232,0.6);">
+              <i class="bi bi-arrow-right-short" style="color: var(--gold);"></i>
+              Co-authorship on pivotal publications
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Revenue streams -->
+      <div class="glass-card rounded-3xl p-10 reveal">
+        <div class="flex flex-col lg:flex-row gap-10 items-start">
+          <div class="lg:w-1/3">
+            <div class="section-label mb-4">Value Architecture</div>
+            <h3 class="font-display font-bold text-2xl mb-4" style="color: var(--cream);">How We Create & Capture Value</h3>
+            <p style="color: rgba(245,240,232,0.45); font-size:0.88rem; line-height:1.7; font-weight:300;">Three complementary revenue streams create compounding value as our platform matures from early partnerships through full commercialization.</p>
+          </div>
+          <div class="lg:w-2/3 grid sm:grid-cols-3 gap-6">
+            <div class="text-center p-6 rounded-2xl" style="background: rgba(14,165,160,0.06);">
+              <i class="bi bi-cash-stack text-3xl mb-4" style="color: var(--teal-light); display:block;"></i>
+              <div class="font-display font-bold text-lg mb-2" style="color: var(--cream);">Licensing Fees</div>
+              <p style="color: rgba(245,240,232,0.45); font-size:0.8rem; line-height:1.6;">Upfront access fees + milestone payments from platform co-development partners</p>
+            </div>
+            <div class="text-center p-6 rounded-2xl" style="background: rgba(201,168,76,0.06);">
+              <i class="bi bi-percent text-3xl mb-4" style="color: var(--gold); display:block;"></i>
+              <div class="font-display font-bold text-lg mb-2" style="color: var(--cream);">Royalty Streams</div>
+              <p style="color: rgba(245,240,232,0.45); font-size:0.8rem; line-height:1.6;">Tiered royalties on net sales of all therapies using Acoustic Vectoring delivery</p>
+            </div>
+            <div class="text-center p-6 rounded-2xl" style="background: rgba(45,212,191,0.06);">
+              <i class="bi bi-heart-pulse text-3xl mb-4" style="color: var(--teal-light); display:block;"></i>
+              <div class="font-display font-bold text-lg mb-2" style="color: var(--cream);">Own Therapies</div>
+              <p style="color: rgba(245,240,232,0.45); font-size:0.8rem; line-height:1.6;">High-margin per-treatment revenue from in-house developed gene therapies</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       SCIENTIFIC CREDIBILITY
+  ═══════════════════════════════════════════ -->
+  <section class="py-28" style="background: rgba(245,240,232,0.015);">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="grid lg:grid-cols-2 gap-20 items-center">
+
+        <!-- Left stats -->
+        <div class="reveal">
+          <div class="flex items-center gap-3 mb-5">
+            <span class="section-label">Scientific Foundation</span>
+            <div class="gold-line"></div>
+          </div>
+          <h2 class="font-display font-bold mb-10 leading-tight" style="font-size: clamp(2rem, 3.5vw, 2.8rem); color: var(--cream);">
+            Peer-Reviewed. Patent-Protected. Clinically Driven.
+          </h2>
+
+          <div class="grid grid-cols-2 gap-8">
+            <div>
+              <div class="stat-num mb-2" style="font-size:3rem;">12</div>
+              <p class="font-mono text-xs" style="color: rgba(245,240,232,0.35); letter-spacing:0.1em;">PEER-REVIEWED PUBLICATIONS</p>
+            </div>
+            <div>
+              <div class="stat-num mb-2" style="font-size:3rem;">8</div>
+              <p class="font-mono text-xs" style="color: rgba(245,240,232,0.35); letter-spacing:0.1em;">PATENTS FILED GLOBALLY</p>
+            </div>
+            <div>
+              <div class="stat-num mb-2" style="font-size:3rem;">24</div>
+              <p class="font-mono text-xs" style="color: rgba(245,240,232,0.35); letter-spacing:0.1em;">KOL ADVISORS WORLDWIDE</p>
+            </div>
+            <div>
+              <div class="stat-num mb-2" style="font-size:3rem;">$46M</div>
+              <p class="font-mono text-xs" style="color: rgba(245,240,232,0.35); letter-spacing:0.1em;">SERIES A FUNDING</p>
+            </div>
+          </div>
+
+          <div class="mt-10 flex flex-wrap gap-3">
+            <div class="glass-card rounded-lg px-4 py-2 font-mono text-xs" style="color: rgba(245,240,232,0.5);">ARO 2024</div>
+            <div class="glass-card rounded-lg px-4 py-2 font-mono text-xs" style="color: rgba(245,240,232,0.5);">ASGCT 2024</div>
+            <div class="glass-card rounded-lg px-4 py-2 font-mono text-xs" style="color: rgba(245,240,232,0.5);">Nature Biomedical</div>
+            <div class="glass-card rounded-lg px-4 py-2 font-mono text-xs" style="color: rgba(245,240,232,0.5);">JASA</div>
+            <div class="glass-card rounded-lg px-4 py-2 font-mono text-xs" style="color: rgba(245,240,232,0.5);">Mol. Therapy</div>
+          </div>
+        </div>
+
+        <!-- Right: Team callout -->
+        <div class="reveal" style="transition-delay:0.2s;">
+          <div class="glass-card rounded-3xl p-10 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-1" style="background: linear-gradient(90deg, var(--teal), var(--gold));"></div>
+
+            <div class="section-label mb-6">Leadership Team</div>
+
+            <div class="space-y-6">
+              <div class="flex items-start gap-4">
+                <div class="w-12 h-12 rounded-full flex items-center justify-center font-display font-black text-lg flex-shrink-0" style="background: linear-gradient(135deg, rgba(14,165,160,0.3), rgba(14,165,160,0.1)); color: var(--teal-light);">MR</div>
+                <div>
+                  <div class="font-semibold mb-1" style="color: var(--cream);">Dr. Maya Renner, PhD</div>
+                  <div class="font-mono text-xs mb-2" style="color: var(--teal);">CO-FOUNDER & CEO</div>
+                  <p style="color: rgba(245,240,232,0.45); font-size:0.82rem; line-height:1.6;">Former Principal Investigator at MIT's Research Lab of Electronics; 15 years focused ultrasound research.</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-4">
+                <div class="w-12 h-12 rounded-full flex items-center justify-center font-display font-black text-lg flex-shrink-0" style="background: linear-gradient(135deg, rgba(201,168,76,0.25), rgba(201,168,76,0.08)); color: var(--gold);">JK</div>
+                <div>
+                  <div class="font-semibold mb-1" style="color: var(--cream);">Dr. James Kwon, MD, PhD</div>
+                  <div class="font-mono text-xs mb-2" style="color: var(--gold);">CO-FOUNDER & CSO</div>
+                  <p style="color: rgba(245,240,232,0.45); font-size:0.82rem; line-height:1.6;">Board-certified otolaryngologist; former faculty at Johns Hopkins Cochlear Center for Hearing & Public Health.</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-4">
+                <div class="w-12 h-12 rounded-full flex items-center justify-center font-display font-black text-lg flex-shrink-0" style="background: linear-gradient(135deg, rgba(45,212,191,0.2), rgba(14,165,160,0.08)); color: var(--teal-light);">LP</div>
+                <div>
+                  <div class="font-semibold mb-1" style="color: var(--cream);">Dr. Lena Patel, PhD</div>
+                  <div class="font-mono text-xs mb-2" style="color: var(--teal-light);">VP MOLECULAR BIOLOGY</div>
+                  <p style="color: rgba(245,240,232,0.45); font-size:0.82rem; line-height:1.6;">Former senior scientist at Broad Institute; expert in CRISPR delivery and cochlear gene therapy.</p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       CTA / CONTACT
+  ═══════════════════════════════════════════ -->
+  <section id="contact" class="py-32 relative overflow-hidden">
+    <!-- Large background text -->
+    <div class="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden">
+      <div class="font-display font-black" style="font-size: 30vw; color: rgba(14,165,160,0.025); line-height:1; white-space:nowrap;">AV</div>
+    </div>
+
+    <!-- Acoustic rings on CTA -->
+    <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+      <div class="absolute w-[600px] h-[600px] rounded-full border wave-pulse" style="border-color: rgba(14,165,160,0.05)"></div>
+      <div class="absolute w-[400px] h-[400px] rounded-full border wave-pulse-2" style="border-color: rgba(14,165,160,0.07)"></div>
+    </div>
+
+    <div class="max-w-4xl mx-auto px-6 text-center relative z-10">
+      <div class="reveal">
+        <div class="flex items-center justify-center gap-3 mb-8">
+          <span class="section-label">Begin the Conversation</span>
+        </div>
+        <h2 class="font-display font-black mb-6 leading-none" style="font-size: clamp(2.5rem, 7vw, 5.5rem); color: var(--cream);">
+          Ready to Unlock<br/><span style="color: var(--teal);">the Inner Ear?</span>
+        </h2>
+        <p class="mb-12 max-w-xl mx-auto" style="color: rgba(245,240,232,0.5); font-size:1rem; font-weight:300; line-height:1.7;">
+          Whether you're a pharma partner exploring new delivery platforms, a startup with a promising gene therapy payload, or a clinician-scientist seeking to advance hereditary hearing loss treatment — we want to hear from you.
+        </p>
+
+        <div class="flex flex-col sm:flex-row gap-4 justify-center items-center mb-16">
+          <button class="btn-primary">
+            <i class="bi bi-envelope mr-2"></i> Request Scientific Briefing
+          </button>
+          <button class="btn-outline">
+            <i class="bi bi-file-earmark-text mr-2"></i> Download Platform Overview
+          </button>
+        </div>
+
+        <!-- Contact form -->
+        <div class="glass-card rounded-3xl p-8 text-left">
+          <div class="grid md:grid-cols-2 gap-6 mb-6">
+            <div>
+              <label class="block font-mono text-xs mb-2" style="color: rgba(245,240,232,0.35); letter-spacing:0.1em;">FULL NAME</label>
+              <input type="text" placeholder="Dr. Jane Smith" class="w-full rounded-xl px-4 py-3 text-sm outline-none transition-all" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(245,240,232,0.1); color: var(--cream); font-family:'Inter',sans-serif;" onfocus="this.style.borderColor='rgba(14,165,160,0.4)'" onblur="this.style.borderColor='rgba(245,240,232,0.1)'" />
+            </div>
+            <div>
+              <label class="block font-mono text-xs mb-2" style="color: rgba(245,240,232,0.35); letter-spacing:0.1em;">INSTITUTION / COMPANY</label>
+              <input type="text" placeholder="Acme BioPharma" class="w-full rounded-xl px-4 py-3 text-sm outline-none transition-all" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(245,240,232,0.1); color: var(--cream); font-family:'Inter',sans-serif;" onfocus="this.style.borderColor='rgba(14,165,160,0.4)'" onblur="this.style.borderColor='rgba(245,240,232,0.1)'" />
+            </div>
+            <div>
+              <label class="block font-mono text-xs mb-2" style="color: rgba(245,240,232,0.35); letter-spacing:0.1em;">WORK EMAIL</label>
+              <input type="email" placeholder="j.smith@acmebio.com" class="w-full rounded-xl px-4 py-3 text-sm outline-none transition-all" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(245,240,232,0.1); color: var(--cream); font-family:'Inter',sans-serif;" onfocus="this.style.borderColor='rgba(14,165,160,0.4)'" onblur="this.style.borderColor='rgba(245,240,232,0.1)'" />
+            </div>
+            <div>
+              <label class="block font-mono text-xs mb-2" style="color: rgba(245,240,232,0.35); letter-spacing:0.1em;">INQUIRY TYPE</label>
+              <select class="w-full rounded-xl px-4 py-3 text-sm outline-none transition-all" style="background: rgba(20,30,40,0.9); border: 1px solid rgba(245,240,232,0.1); color: rgba(245,240,232,0.7); font-family:'Inter',sans-serif;" onfocus="this.style.borderColor='rgba(14,165,160,0.4)'" onblur="this.style.borderColor='rgba(245,240,232,0.1)'">
+                <option value="" style="background:#081018;">Select inquiry type</option>
+                <option value="partnership" style="background:#081018;">Co-development Partnership</option>
+                <option value="licensing" style="background:#081018;">Technology Licensing</option>
+                <option value="clinical" style="background:#081018;">Clinical Trial Participation</option>
+                <option value="investment" style="background:#081018;">Investment Inquiry</option>
+                <option value="other" style="background:#081018;">Scientific Collaboration</option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-6">
+            <label class="block font-mono text-xs mb-2" style="color: rgba(245,240,232,0.35); letter-spacing:0.1em;">MESSAGE</label>
+            <textarea rows="4" placeholder="Briefly describe your interest and how AcoustiGene's platform might complement your work..." class="w-full rounded-xl px-4 py-3 text-sm outline-none transition-all resize-none" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(245,240,232,0.1); color: var(--cream); font-family:'Inter',sans-serif;" onfocus="this.style.borderColor='rgba(14,165,160,0.4)'" onblur="this.style.borderColor='rgba(245,240,232,0.1)'"></textarea>
+          </div>
+          <div class="flex items-center justify-between flex-wrap gap-4">
+            <p class="font-mono text-xs" style="color: rgba(245,240,232,0.3);">Our BD team responds within 48 business hours.</p>
+            <button class="btn-primary" onclick="handleFormSubmit(event)">
+              Submit Inquiry <i class="bi bi-arrow-right ml-2"></i>
+            </button>
+          </div>
+          <div id="formSuccess" class="hidden mt-4 p-4 rounded-xl font-mono text-sm text-center" style="background: rgba(14,165,160,0.1); color: var(--teal); border: 1px solid rgba(14,165,160,0.2);">
+            <i class="bi bi-check-circle mr-2"></i> Thank you. Our team will be in touch shortly.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       FOOTER
+  ═══════════════════════════════════════════ -->
+  <footer style="border-top: 1px solid rgba(245,240,232,0.06);">
+    <div class="max-w-7xl mx-auto px-6 py-16">
+      <div class="grid md:grid-cols-4 gap-10 mb-12">
+
+        <!-- Brand -->
+        <div class="md:col-span-2">
+          <div class="flex items-center gap-3 mb-5">
+            <div class="w-8 h-8 relative">
+              <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="16" cy="16" r="14" stroke="#0EA5A0" stroke-width="1" opacity="0.4"/>
+                <path d="M16 4 C24 4, 28 10, 28 16 C28 22, 22 28, 16 28 C10 28, 4 22, 4 16" stroke="#0EA5A0" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                <path d="M16 8 C22 8, 25 12, 25 16 C25 20, 21 24, 16 24 C11 24, 7 20, 7 16" stroke="#2DD4BF" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.7"/>
+                <circle cx="16" cy="16" r="2.5" fill="#C9A84C"/>
+              </svg>
+            </div>
+            <span class="font-display font-bold text-lg" style="color: var(--cream)">Acousti<span style="color: var(--teal)">Gene</span></span>
+          </div>
+          <p class="max-w-sm mb-6" style="color: rgba(245,240,232,0.35); font-size:0.88rem; font-weight:300; line-height:1.7;">
+            Pioneering non-invasive, ultrasound-guided gene delivery for hereditary hearing loss. Precision medicine at the boundary of acoustic physics and genomics.
+          </p>
+          <div class="flex gap-4">
+            <a href="#" class="w-9 h-9 rounded-lg flex items-center justify-center transition-all" style="background: rgba(255,255,255,0.04); color: rgba(245,240,232,0.4);" onmouseover="this.style.color='var(--teal)'; this.style.background='rgba(14,165,160,0.1)'" onmouseout="this.style.color='rgba(245,240,232,0.4)'; this.style.background='rgba(255,255,255,0.04)'">
+              <i class="bi bi-linkedin"></i>
+            </a>
+            <a href="#" class="w-9 h-9 rounded-lg flex items-center justify-center transition-all" style="background: rgba(255,255,255,0.04); color: rgba(245,240,232,0.4);" onmouseover="this.style.color='var(--teal)'; this.style.background='rgba(14,165,160,0.1)'" onmouseout="this.style.color='rgba(245,240,232,0.4)'; this.style.background='rgba(255,255,255,0.04)'">
+              <i class="bi bi-twitter-x"></i>
+            </a>
+            <a href="#" class="w-9 h-9 rounded-lg flex items-center justify-center transition-all" style="background: rgba(255,255,255,0.04); color: rgba(245,240,232,0.4);" onmouseover="this.style.color='var(--teal)'; this.style.background='rgba(14,165,160,0.1)'" onmouseout="this.style.color='rgba(245,240,232,0.4)'; this.style.background='rgba(255,255,255,0.04)'">
+              <i class="bi bi-google-scholar"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Links 1 -->
+        <div>
+          <div class="font-mono text-xs mb-5" style="color: rgba(245,240,232,0.25); letter-spacing:0.15em;">PLATFORM</div>
+          <ul class="space-y-3">
+            <li><a href="#" class="hover-underline text-sm" style="color: rgba(245,240,232,0.45); font-weight:300;">Acoustic Vectoring™</a></li>
+            <li><a href="#" class="hover-underline text-sm" style="color: rgba(245,240,232,0.45); font-weight:300;">Payload Compatibility</a></li>
+            <li><a href="#" class="hover-underline text-sm" style="color: rgba(245,240,232,0.45); font-weight:300;">Clinical Pipeline</a></li>
+            <li><a href="#" class="hover-underline text-sm" style="color: rgba(245,240,232,0.45); font-weight:300;">Scientific Publications</a></li>
+            <li><a href="#" class="hover-underline text-sm" style="color: rgba(245,240,232,0.45); font-weight:300;">Patent Portfolio</a></li>
+          </ul>
+        </div>
+
+        <!-- Links 2 -->
+        <div>
+          <div class="font-mono text-xs mb-5" style="color: rgba(245,240,232,0.25); letter-spacing:0.15em;">COMPANY</div>
+          <ul class="space-y-3">
+            <li><a href="#" class="hover-underline text-sm" style="color: rgba(245,240,232,0.45); font-weight:300;">About Us</a></li>
+            <li><a href="#" class="hover-underline text-sm" style="color: rgba(245,240,232,0.45); font-weight:300;">Leadership</a></li>
+            <li><a href="#" class="hover-underline text-sm" style="color: rgba(245,240,232,0.45); font-weight:300;">Partners</a></li>
+            <li><a href="#" class="hover-underline text-sm" style="color: rgba(245,240,232,0.45); font-weight:300;">Careers</a></li>
+            <li><a href="#" class="hover-underline text-sm" style="color: rgba(245,240,232,0.45); font-weight:300;">Press & Media</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Bottom bar -->
+      <div class="flex flex-col md:flex-row items-center justify-between gap-4 pt-8" style="border-top: 1px solid rgba(245,240,232,0.05);">
+        <p class="font-mono text-xs" style="color: rgba(245,240,232,0.2);">© 2025 AcoustiGene, Inc. All rights reserved. Acoustic Vectoring™ is a trademark of AcoustiGene, Inc.</p>
+        <div class="flex gap-6">
+          <a href="#" class="font-mono text-xs hover-underline" style="color: rgba(245,240,232,0.2);">Privacy Policy</a>
+          <a href="#" class="font-mono text-xs hover-underline" style="color: rgba(245,240,232,0.2);">Terms of Use</a>
+          <a href="#" class="font-mono text-xs hover-underline" style="color: rgba(245,240,232,0.2);">Cookie Settings</a>
+        </div>
+      </div>
+
+      <!-- Disclaimer -->
+      <p class="mt-6 font-mono text-xs" style="color: rgba(245,240,232,0.12); line-height:1.6;">
+        IMPORTANT: AcoustiGene's Acoustic Vectoring platform and associated therapeutic programs are investigational and have not been approved by the FDA, EMA, or any other regulatory authority. All pre-clinical data presented is for scientific communication purposes only and is not intended to imply clinical efficacy or safety in humans.
+      </p>
+    </div>
+  </footer>
+
+  <!-- ═══════════════════════════════════════════
+       JAVASCRIPT
+  ═══════════════════════════════════════════ -->
+  <script>
+    // ── Nav scroll effect ──
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 60) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    });
+
+    // ── Mobile menu toggle ──
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+      mobileMenuBtn.innerHTML = mobileMenu.classList.contains('hidden')
+        ? '<i class="bi bi-list"></i>'
+        : '<i class="bi bi-x-lg"></i>';
+    });
+
+    // Close mobile menu on link click
+    mobileMenu.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+        mobileMenuBtn.innerHTML = '<i class="bi bi-list"></i>';
+      });
+    });
+
+    // ── Scroll reveal ──
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(el => {
+      revealObserver.observe(el);
+    });
+
+    // ── Form submit handler ──
+    function handleFormSubmit(event) {
+      event.preventDefault();
+      const successEl = document.getElementById('formSuccess');
+      successEl.classList.remove('hidden');
+      setTimeout(() => successEl.classList.add('hidden'), 6000);
+    }
+
+    // ── Animate stat numbers ──
+    function animateValue(element, start, end, duration, suffix = '') {
+      let startTime = null;
+      const step = (timestamp) => {
+        if (!startTime) startTime = timestamp;
+        const progress = Math.min((timestamp - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.floor(eased * (end - start) + start);
+        element.textContent = current + suffix;
+        if (progress < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+
+    // Trigger stat animation when stats enter viewport
+    const statsObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          // Nothing needed — CSS handles most visual; this is for future number counters
+          statsObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.5 });
+
+    // ── Smooth scroll for all anchors ──
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', (e) => {
+        const targetId = anchor.getAttribute('href');
+        if (targetId === '#') return;
+        const targetEl = document.querySelector(targetId);
+        if (targetEl) {
+          e.preventDefault();
+          const navH = navbar.offsetHeight;
+          const targetTop = targetEl.getBoundingClientRect().top + window.scrollY - navH - 20;
+          window.scrollTo({ top: targetTop, behavior: 'smooth' });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
